@@ -1,0 +1,36 @@
+{
+    "title": "",
+    "description": "",
+    "language": "en",
+    "supp_id": "",
+    "created_on": 1770841707,
+    "components": {
+        "embedding_model": {
+            "subclass_name": "OpenAIEmbedding",
+            "dimension": 768,
+            "model": "text-embedding-3-small"
+        },
+        "reranker": {
+            "subclass_name": "CohereReranker",
+            "model": "rerank-english-v3.0"
+        },
+        "auto_context_model": {
+            "subclass_name": "OpenAIChatAPI",
+            "model": "gpt-4o-mini",
+            "temperature": 0.2,
+            "max_tokens": 1000
+        },
+        "vector_db": {
+            "name": "ds_rag"
+        },
+        "chunk_db": {
+            "subclass_name": "BasicChunkDB",
+            "kb_id": "test_kb_16",
+            "storage_directory": "./public/knowledgebase/"
+        },
+        "file_system": {
+            "subclass_name": "LocalFileSystem",
+            "base_path": "./public/knowledgebase/page_images"
+        }
+    }
+}

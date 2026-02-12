@@ -1,0 +1,17 @@
+@import "tailwindcss";
+html {
+  height: 100%;
+}
+body {
+  height: 100%;
+}
+
+.markdown p {
+  margin-bottom: 0.5rem;
+}
+.markdown li {
+  margin-bottom: 0.75rem;
+}
+.markdown br + br {
+  display: none; /* collapse double line breaks */
+}

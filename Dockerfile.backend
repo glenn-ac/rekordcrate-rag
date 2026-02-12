@@ -1,0 +1,46 @@
+# Dockerfile for Rekordcrate LLM Python Flask Backend
+# This container runs the RAG-powered Flask API server
+
+FROM python:3.11-slim
+
+# Set working directory inside container
+WORKDIR /app
+
+# Install system dependencies required for PDF processing and other libraries
+# These are necessary for libraries like chromadb, langchain, and PDF parsing
+RUN apt-get update && apt-get install -y \
+    build-essential \
+    gcc \
+    g++ \
+    libffi-dev \
+    libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy Python requirements first for better Docker layer caching
+# This allows requirements to be cached if only application code changes
+COPY requirements.txt .
+
+# Install Python dependencies
+# Use --no-cache-dir to reduce image size
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy the application source code
+COPY api/ ./api/
+COPY public/ ./public/
+
+# Create necessary directories for the application
+# These directories are used by dsRAG for document storage and knowledge base
+RUN mkdir -p /app/public/documents /app/public/knowledgebase
+
+# Set environment variables
+# Configure Flask for production-ready settings
+ENV FLASK_APP=api/index.py
+ENV FLASK_ENV=production
+ENV PYTHONPATH=/app
+
+# Expose the port that Flask will run on
+EXPOSE 5328
+
+# Command to run the Flask application
+# Use 0.0.0.0 to make the service accessible from outside the container
+CMD ["python", "-m", "flask", "run", "--host=0.0.0.0", "--port=5328"]

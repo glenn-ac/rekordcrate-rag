@@ -1,0 +1,42 @@
+Sample Music Knowledge Base Document
+==========================================
+
+This is a sample document for testing the Rekordcrate LLM system.
+
+Music Genres
+------------
+
+Electronic Music:
+- House: Characterized by repetitive four-on-the-floor beats and synthesized basslines
+- Techno: Originated in Detroit, features futuristic sounds and driving rhythms  
+- Ambient: Atmospheric, textural soundscapes designed for contemplation
+- Drum & Bass: Fast breakbeats with heavy bass and sub-bass lines
+
+Rock Music:
+- Classic Rock: Guitar-driven music from the 1960s-1980s
+- Progressive Rock: Complex compositions with unusual time signatures
+- Alternative Rock: Non-mainstream rock that emerged in the 1980s
+- Indie Rock: Independent, often experimental rock music
+
+Hip Hop:
+- Old School: 1970s-1980s pioneering rap with simple beats
+- Golden Age: Late 1980s-1990s complex lyricism and production
+- Trap: Southern hip hop subgenre with heavy 808 drums
+
+Music Production Tips
+--------------------
+
+1. Always start with a strong foundation - drums and bass
+2. Layer instruments gradually to build arrangement
+3. Use EQ to create space for each element in the mix
+4. Compression helps glue elements together
+5. Reverb and delay add depth and dimension
+
+Recommended Artists
+------------------
+
+Electronic: Aphex Twin, Boards of Canada, Four Tet, Burial
+Rock: The Beatles, Led Zeppelin, Radiohead, The Strokes  
+Hip Hop: Wu-Tang Clan, A Tribe Called Quest, Kendrick Lamar, MF DOOM
+
+This document provides basic information for testing the RAG system's ability to retrieve and contextualize music-related queries.

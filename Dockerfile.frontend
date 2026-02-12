@@ -1,0 +1,67 @@
+# Dockerfile for Rekordcrate LLM Next.js Frontend
+# Multi-stage build for optimized production image
+
+# Stage 1: Dependencies and build
+FROM node:18-alpine AS builder
+
+# Set working directory
+WORKDIR /app
+
+# Copy package files for dependency installation
+# Using pnpm as specified in the original setup
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+
+# Install pnpm package manager
+RUN npm install -g pnpm
+
+# Install dependencies using pnpm
+# --frozen-lockfile ensures exact versions from lockfile
+RUN pnpm install --frozen-lockfile
+
+# Copy source code and configuration files
+COPY app/ ./app/
+COPY lib/ ./lib/
+COPY public/ ./public/
+COPY next.config.ts ./
+COPY tsconfig.json ./
+COPY postcss.config.mjs ./
+COPY eslint.config.mjs ./
+COPY pdf-parse.d.ts ./
+
+# Build the Next.js application
+# This creates an optimized production build
+RUN pnpm build
+
+# Stage 2: Production runtime
+FROM node:18-alpine AS runner
+
+# Set working directory
+WORKDIR /app
+
+# Set environment variable for production
+ENV NODE_ENV=production
+
+# Create a non-root user for security
+RUN addgroup --system --gid 1001 nodejs
+RUN adduser --system --uid 1001 nextjs
+
+# Copy built application from builder stage
+COPY --from=builder /app/next.config.ts ./
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+
+# Change ownership to nextjs user for security
+RUN chown -R nextjs:nodejs /app
+
+# Switch to non-root user
+USER nextjs
+
+# Expose the port Next.js runs on
+EXPOSE 3000
+
+# Set environment variable for Next.js to use correct hostname
+ENV HOSTNAME="0.0.0.0"
+
+# Command to start the Next.js application
+CMD ["node", "server.js"]

@@ -1,0 +1,6 @@
+ignoredBuiltDependencies:
+  - '@tailwindcss/oxide'
+  - canvas
+  - protobufjs
+  - sharp
+  - unrs-resolver

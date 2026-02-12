@@ -1,0 +1,92 @@
+# Docker Compose configuration for Rekordcrate LLM
+# This orchestrates the complete RAG system with frontend, backend, and ChromaDB
+
+
+
+services:
+  # ChromaDB Vector Database Service
+  # Handles document embeddings and vector similarity search
+  chromadb:
+    image: chromadb/chroma:latest
+    container_name: rekordcrate-chromadb
+    ports:
+      - "8000:8000"
+    volumes:
+      # Persist ChromaDB data across container restarts
+      - chromadb-data:/chroma/chroma
+    environment:
+      - CHROMA_SERVER_HOST=0.0.0.0
+      - CHROMA_SERVER_HTTP_PORT=8000
+
+    networks:
+      - rekordcrate-network
+
+  # Python Flask Backend Service
+  # Handles RAG workflow, document processing, and AI generation
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: rekordcrate-backend
+    ports:
+      - "5328:5328"
+    environment:
+      # Environment variables for Flask application
+      - FLASK_APP=api/index.py
+      - FLASK_ENV=production
+      - PYTHONPATH=/app
+      # ChromaDB connection - uses service name for internal networking
+      - CHROMADB_HOST=chromadb
+      - CHROMADB_PORT=8000
+      # Dummy Cohere API key to prevent errors (reranker is disabled)
+      - CO_API_KEY=dummy_key_not_used
+    env_file:
+      # Load environment variables from .env file (Google API key, etc.)
+      - .env
+    volumes:
+      # Mount documents and knowledge base for persistence
+      - ./public/documents:/app/public/documents:ro
+      - knowledge-base:/app/public/knowledgebase
+    depends_on:
+      - chromadb
+    # Add startup delay to allow ChromaDB to initialize
+    command: sh -c "sleep 10 && python -m flask run --host=0.0.0.0 --port=5328"
+    restart: unless-stopped
+    networks:
+      - rekordcrate-network
+
+  # Next.js Frontend Service
+  # Provides the web interface for the chat application
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: rekordcrate-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      # Configure Next.js for containerized environment
+      - NODE_ENV=production
+      - HOSTNAME=0.0.0.0
+      # Backend API endpoint for internal service communication
+      - NEXT_PUBLIC_API_URL=http://backend:5328
+    depends_on:
+      - backend
+    restart: unless-stopped
+    networks:
+      - rekordcrate-network
+
+# Named volumes for data persistence
+volumes:
+  # ChromaDB data persistence across container restarts
+  chromadb-data:
+    name: rekordcrate-chromadb-data
+  # Knowledge base data persistence
+  knowledge-base:
+    name: rekordcrate-knowledge-base
+
+# Custom network for service communication
+networks:
+  rekordcrate-network:
+    name: rekordcrate-network
+    driver: bridge
